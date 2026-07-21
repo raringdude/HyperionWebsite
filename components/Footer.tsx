@@ -16,7 +16,7 @@ export default function Footer() {
           </span>
         </div>
 
-        <nav className="flex items-center gap-6 text-sm text-mist">
+        <nav className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm text-mist">
           <a href="#platform" className="transition hover:text-white">
             Platform
           </a>

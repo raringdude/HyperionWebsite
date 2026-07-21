@@ -35,7 +35,7 @@ const features = [
 
 export default function Platform() {
   return (
-    <section id="platform" className="relative scroll-mt-20 py-24 md:py-32">
+    <section id="platform" className="relative scroll-mt-20 overflow-hidden py-24 md:py-32">
       <div className="absolute left-1/2 top-0 h-[400px] w-[700px] -translate-x-1/2 rounded-full bg-navy-light/25 blur-[140px]" />
       <div className="container-x relative">
         <Reveal>

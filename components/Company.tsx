@@ -20,7 +20,7 @@ const team = [
 
 export default function Company() {
   return (
-    <section id="company" className="relative scroll-mt-20 py-24 md:py-32">
+    <section id="company" className="relative scroll-mt-20 overflow-hidden py-24 md:py-32">
       <div className="absolute right-0 top-1/4 h-[360px] w-[520px] rounded-full bg-gold/[0.06] blur-[130px]" />
       <div className="container-x relative">
         {/* Section intro */}

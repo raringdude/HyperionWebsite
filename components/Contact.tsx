@@ -36,7 +36,7 @@ export default function Contact() {
   return (
     <section
       id="contact"
-      className="relative scroll-mt-20 border-t border-white/5 bg-navy-abyss py-24 md:py-32"
+      className="relative scroll-mt-20 overflow-hidden border-t border-white/5 bg-navy-abyss py-24 md:py-32"
     >
       <div className="absolute left-1/2 bottom-0 h-[300px] w-[700px] -translate-x-1/2 rounded-full bg-navy-light/30 blur-[140px]" />
       <div className="container-x relative">
