@@ -3,6 +3,12 @@
 import { useState } from "react";
 import Reveal from "./Reveal";
 
+// Web3Forms access keys are public by design (client-side form key);
+// env var allows overriding per environment without a code change.
+const WEB3FORMS_KEY =
+  process.env.NEXT_PUBLIC_WEB3FORMS_KEY ??
+  "fc69c8aa-57e6-401c-9a6e-fc81000ee422";
+
 export default function Contact() {
   const [form, setForm] = useState({
     firstName: "",
@@ -11,6 +17,9 @@ export default function Contact() {
     phone: "",
     message: "",
   });
+  const [status, setStatus] = useState<
+    "idle" | "sending" | "success" | "error"
+  >("idle");
 
   const set =
     (key: keyof typeof form) =>
@@ -19,15 +28,30 @@ export default function Contact() {
     ) =>
       setForm({ ...form, [key]: e.target.value });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const subject = encodeURIComponent(
-      `Inquiry from ${form.firstName} ${form.lastName}`.trim()
-    );
-    const body = encodeURIComponent(
-      `Name: ${form.firstName} ${form.lastName}\nEmail: ${form.email}\nPhone: ${form.phone}\n\n${form.message}`
-    );
-    window.location.href = `mailto:info@hyperionrg.com?subject=${subject}&body=${body}`;
+    setStatus("sending");
+    try {
+      const res = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_KEY,
+          subject: `Website inquiry from ${form.firstName} ${form.lastName}`.trim(),
+          from_name: "Hyperion Website",
+          name: `${form.firstName} ${form.lastName}`.trim(),
+          email: form.email,
+          phone: form.phone,
+          message: form.message,
+        }),
+      });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.message);
+      setStatus("success");
+      setForm({ firstName: "", lastName: "", email: "", phone: "", message: "" });
+    } catch {
+      setStatus("error");
+    }
   };
 
   const inputCls =
@@ -125,9 +149,28 @@ export default function Contact() {
                 onChange={set("message")}
                 className={`${inputCls} mt-4 resize-none`}
               />
-              <button type="submit" className="btn-gold mt-6 w-full">
-                Send message
+              <button
+                type="submit"
+                disabled={status === "sending"}
+                className="btn-gold mt-6 w-full disabled:opacity-60"
+              >
+                {status === "sending" ? "Sending…" : "Send message"}
               </button>
+              {status === "success" && (
+                <p className="mt-4 text-center text-sm text-gold-light" role="status">
+                  Thanks — your message is on its way. We&apos;ll be in touch shortly.
+                </p>
+              )}
+              {status === "error" && (
+                <p className="mt-4 text-center text-sm text-red-400" role="alert">
+                  Something went wrong sending your message. Please email us
+                  directly at{" "}
+                  <a href="mailto:info@hyperionrg.com" className="underline">
+                    info@hyperionrg.com
+                  </a>
+                  .
+                </p>
+              )}
             </form>
           </Reveal>
         </div>
